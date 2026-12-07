@@ -220,8 +220,8 @@ function Header() {
                                 text-[10px] font-bold
                                 leading-tight tracking-wide
                                 text-white
-                                sm:text-xs md:text-sm
-                                lg:text-base
+                                md:text-xs
+                                lg:text-sm
                             "
                         >
                             LIVING FAITH CHURCH

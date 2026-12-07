@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
     motion,
@@ -11,44 +10,27 @@ import { heroSlides } from "../../data/homeData";
 function HomeHero() {
     const [currentSlide, setCurrentSlide] = useState(0);
     const [showJoinModal, setShowJoinModal] = useState(false);
-
     const shouldReduceMotion = useReducedMotion();
 
-    const heroMessages = [
-        "God's Presence",
-        "the Word of God",
-        "a Life of Purpose",
-        "a Stronger Faith",
-    ];
-
-    const activeMessage =
-        heroMessages[currentSlide % heroMessages.length];
-
-    // Automatic slider
     useEffect(() => {
-        if (!heroSlides?.length || shouldReduceMotion) {
-            return undefined;
-        }
+        if (!heroSlides?.length || shouldReduceMotion) return undefined;
 
-        const slider = setInterval(() => {
+        const slider = window.setInterval(() => {
             setCurrentSlide((current) =>
                 current === heroSlides.length - 1 ? 0 : current + 1
             );
         }, 6000);
 
-        return () => clearInterval(slider);
+        return () => window.clearInterval(slider);
     }, [shouldReduceMotion]);
 
-    // Modal keyboard and scrolling behavior
     useEffect(() => {
         if (!showJoinModal) return undefined;
 
         const previousOverflow = document.body.style.overflow;
 
         const handleKeyDown = (event) => {
-            if (event.key === "Escape") {
-                setShowJoinModal(false);
-            }
+            if (event.key === "Escape") setShowJoinModal(false);
         };
 
         window.addEventListener("keydown", handleKeyDown);
@@ -60,264 +42,131 @@ function HomeHero() {
         };
     }, [showJoinModal]);
 
-    // Slider controls
-    const previousSlide = () => {
-        if (!heroSlides?.length) return;
-
-        setCurrentSlide((current) =>
-            current === 0 ? heroSlides.length - 1 : current - 1
-        );
-    };
-
-    const nextSlide = () => {
-        if (!heroSlides?.length) return;
-
-        setCurrentSlide((current) =>
-            current === heroSlides.length - 1 ? 0 : current + 1
-        );
-    };
-
-    const goToSlide = (index) => {
-        setCurrentSlide(index);
-    };
-
-    // Watch Live
-    const handleWatchLive = () => {
-        window.open(
-            "https://www.youtube.com/",
-            "_blank",
-            "noopener,noreferrer"
-        );
+    const handleWatchMessage = () => {
+        window.location.href = "/sermons";
     };
 
     return (
         <section
             aria-labelledby="home-hero-title"
-            className="relative isolate h-[65vh] min-h-[380px] w-full overflow-hidden bg-[#101112] sm:h-[85vh] sm:min-h-[600px]"
+            className="relative z-10 mb-0 w-full bg-[#fffdfb] pb-0"
         >
-            {/* Background Slider */}
-            <div
-                className="absolute inset-0 z-0"
-                aria-hidden="true"
-            >
-                {heroSlides?.length > 0 ? (
-                    <AnimatePresence initial={false}>
-                        <motion.img
-                            key={heroSlides[currentSlide]?.image}
-                            src={heroSlides[currentSlide]?.image}
-                            alt=""
-                            initial={
-                                shouldReduceMotion
-                                    ? false
-                                    : {
-                                        opacity: 0,
-                                        scale: 1.025,
-                                    }
-                            }
-                            animate={{
-                                opacity: 1,
-                                scale: 1,
-                            }}
-                            exit={
-                                shouldReduceMotion
-                                    ? undefined
-                                    : { opacity: 0 }
-                            }
-                            transition={{
-                                duration: shouldReduceMotion ? 0 : 1.1,
-                                ease: "easeInOut",
-                            }}
-                            className="absolute inset-0 h-full w-full object-cover object-center"
-                        />
-                    </AnimatePresence>
-                ) : (
-                    <div className="absolute inset-0 bg-[#101112]" />
-                )}
-            </div>
+            <div className="relative h-[540px] min-h-[500px] w-full overflow-hidden bg-[#171411] sm:h-[550px] lg:h-[610px]">
+                <div className="absolute inset-0" aria-hidden="true">
+                    {heroSlides?.length > 0 ? (
+                        <AnimatePresence initial={false}>
+                            <motion.img
+                                key={heroSlides[currentSlide]?.image}
+                                src={heroSlides[currentSlide]?.image}
+                                alt=""
+                                initial={
+                                    shouldReduceMotion
+                                        ? false
+                                        : { opacity: 0, scale: 1.025 }
+                                }
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+                                transition={{
+                                    duration: shouldReduceMotion ? 0 : 1.1,
+                                    ease: "easeInOut",
+                                }}
+                                className="absolute inset-0 h-full w-full object-cover object-center"
+                            />
+                        </AnimatePresence>
+                    ) : (
+                        <div className="absolute inset-0 bg-[#171411]" />
+                    )}
+                </div>
 
-            <div
-                className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-[#101112]/95 via-[#101112]/75 to-[#101112]/25"
-                aria-hidden="true"
-            />
+                <div
+                    className="pointer-events-none absolute inset-0 bg-black/45"
+                    aria-hidden="true"
+                />
+                <div
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/35 via-black/25 to-black/55"
+                    aria-hidden="true"
+                />
 
-            <div
-                className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1/3 bg-gradient-to-t from-black/45 to-transparent"
-                aria-hidden="true"
-            />
-
-            <div className="relative z-20 flex h-full items-center">
-                <div className="mx-auto w-full max-w-[1400px] px-6 sm:px-10 lg:px-13 mt-20">
-
-                    <div className="max-w-[620px]">
-
-                        <div className="mb-5 flex items-center gap-4">
-                            <span className="h-[3px] w-8 shrink-0 rounded-full bg-[#D91620]" />
-
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#cb9216] sm:text-xs sm:tracking-[0.18em]">
-                                Welcome to Living Faith Church Iguosa
-                            </p>
-                        </div>
+                <div className="relative z-10 mx-auto flex h-full w-full max-w-[1200px] items-center justify-center px-5 pb-8 pt-5 text-center sm:px-8">
+                    <div className="mx-auto flex max-w-[760px] flex-col items-center">
+                        <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.13em] text-[#d9ad62] sm:text-sm sm:tracking-[0.15em]">
+                            Welcome to Living Faith Church Iguosa
+                        </p>
 
                         <h1
                             id="home-hero-title"
-                            className="max-w-[600px] text-[30px] font-bold leading-[1.15] tracking-tight text-white sm:text-4xl md:text-[42px] lg:text-5xl"
+                            className="max-w-[720px] font-serif text-[38px] font-bold leading-[1.08] tracking-[-0.035em] text-white sm:text-[48px] md:text-[56px] lg:text-[54px]"
                         >
                             A Place to Encounter
-
-                            <span className="block">
-                                <AnimatePresence mode="wait">
-                                    <motion.span
-                                        key={activeMessage}
-                                        initial={
-                                            shouldReduceMotion
-                                                ? false
-                                                : {
-                                                    opacity: 0,
-                                                    y: 8,
-                                                }
-                                        }
-                                        animate={{
-                                            opacity: 1,
-                                            y: 0,
-                                        }}
-                                        exit={
-                                            shouldReduceMotion
-                                                ? undefined
-                                                : {
-                                                    opacity: 0,
-                                                    y: -6,
-                                                }
-                                        }
-                                        transition={{
-                                            duration: shouldReduceMotion ? 0 : 0.35,
-                                            ease: "easeOut",
-                                        }}
-                                        className="inline-block font-light sm:text-3xl md:text-[38px] lg:text-4xl"
-                                    >
-                                        {activeMessage}
-                                    </motion.span>
-                                </AnimatePresence>
-                            </span>
+                            <span className="block">the Word of God</span>
                         </h1>
 
-                        {/* Description */}
-                        <p className="mt-4 max-w-[470px] text-[13px] leading-6 text-white/80 sm:text-sm sm:leading-6 md:text-[15px]">
-                            Join us for worship, prayer, and the teaching
-                            of God's Word as we build lives and raise
-                            champions.
+                        <p className="mt-6 max-w-[560px] text-[14px] leading-[1.65] text-white/90 sm:text-[15px]">
+                            Join us for worship, prayer, and the teaching of God’s Word as we
+                            build lives and raise champions.
                         </p>
 
-                        {/* CTA Buttons */}
-                        <div className="mt-6 flex flex-wrap items-center gap-3">
-
-                            {/* Plan Your Visit */}
-                            <motion.button
-                                type="button"
-                                onClick={() => setShowJoinModal(true)}
-                                whileHover={
-                                    shouldReduceMotion
-                                        ? undefined
-                                        : { y: -2 }
-                                }
-                                whileTap={
-                                    shouldReduceMotion
-                                        ? undefined
-                                        : { scale: 0.98 }
-                                }
-                                className="inline-flex items-center justify-center rounded-full bg-[#dcdbdb] px-5 py-2.5 text-xs font-bold text-[#171717] shadow-md transition-all duration-300 hover:bg-[#D91620] hover:text-white focus:outline-none focus:ring-2 focus:ring-white/70 sm:px-6 sm:py-3 sm:text-sm"
-                            >
-                                Plan Your Visit
-
-                                <i
-                                    className="fas fa-arrow-right ml-2.5 text-xs"
-                                    aria-hidden="true"
-                                />
-                            </motion.button>
-
-                            {/* Watch Live */}
-                            <motion.button
-                                type="button"
-                                onClick={handleWatchLive}
-                                whileHover={
-                                    shouldReduceMotion
-                                        ? undefined
-                                        : { y: -2 }
-                                }
-                                whileTap={
-                                    shouldReduceMotion
-                                        ? undefined
-                                        : { scale: 0.98 }
-                                }
-                                className="inline-flex items-center gap-2.5 rounded-full bg-white/5 px-5 py-2.5 text-xs font-semibold text-white backdrop-blur-sm transition-all duration-300 hover:border-[#D91620] hover:bg-[#D91620] focus:outline-none sm:px-6 sm:py-3 sm:text-sm"
-                            >
-                                <i
-                                    className="far fa-play-circle text-base"
-                                    aria-hidden="true"
-                                />
-
-                                Watch Live
-                            </motion.button>
-
-                        </div>
+                        <motion.button
+                            type="button"
+                            onClick={() => setShowJoinModal(true)}
+                            whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+                            whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+                            className="mt-7 inline-flex items-center justify-center gap-2 rounded-[4px] bg-white px-6 py-3 text-[11px] font-bold uppercase tracking-wide text-[#171717] shadow-lg transition-colors duration-300 hover:bg-[#D91620] hover:text-white focus:outline-none focus:ring-2 focus:ring-white/80 sm:px-7 sm:text-xs"
+                        >
+                            Plan Your Visit
+                            <i className="fas fa-arrow-right text-[11px]" aria-hidden="true" />
+                        </motion.button>
                     </div>
                 </div>
             </div>
 
-            {/* Slider Controls */}
-            {heroSlides?.length > 1 && (
-                <>
-                    {/* Previous */}
-                    <button
-                        type="button"
-                        onClick={previousSlide}
-                        aria-label="Previous slide"
-                        className="absolute left-3 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-xs text-white transition hover:bg-[#D91620] focus:outline-none focus:ring-2 focus:ring-white/70 sm:left-5"
-                    >
-                        <i
-                            className="fas fa-chevron-left"
-                            aria-hidden="true"
-                        />
-                    </button>
-
-                    {/* Next */}
-                    <button
-                        type="button"
-                        onClick={nextSlide}
-                        aria-label="Next slide"
-                        className="absolute right-3 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-xs text-white transition hover:bg-[#D91620] focus:outline-none focus:ring-2 focus:ring-white/70 sm:right-5"
-                    >
-                        <i
-                            className="fas fa-chevron-right"
-                            aria-hidden="true"
-                        />
-                    </button>
-
-                    {/* Slide Indicators */}
-                    <div
-                        className="absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2"
-                        role="group"
-                        aria-label="Choose hero slide"
-                    >
-                        {heroSlides.map((slide, index) => (
-                            <button
-                                key={slide.image || index}
-                                type="button"
-                                onClick={() => goToSlide(index)}
-                                aria-label={`Go to slide ${index + 1}`}
-                                aria-current={
-                                    currentSlide === index
-                                        ? "true"
-                                        : undefined
-                                }
-                                className={`h-2 rounded-full transition-all duration-300 ${currentSlide === index
-                                    ? "w-6 bg-[#D91620]"
-                                    : "w-2 bg-white/70 hover:bg-white"
-                                    }`}
-                            />
-                        ))}
+            <div className="relative z-20 mx-auto -mt-[54px] w-[calc(100%-32px)] max-w-[792px] sm:-mt-[54px] sm:w-[calc(100%-48px)]">
+                <motion.div
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                    className="relative grid min-h-[126px] grid-cols-1 items-center gap-5 rounded-[9px] bg-white px-6 py-6 shadow-[0_12px_30px_rgba(0,0,0,0.13)] sm:grid-cols-[1.25fr_0.9fr_0.9fr_auto] sm:gap-5 sm:px-8"
+                >
+                    <div className="absolute -top-7 left-7 flex h-[58px] w-[58px] rotate-[-9deg] items-center justify-center rounded-full border border-[#f1c58d] bg-[#e9a04f] text-[11px] font-bold uppercase tracking-wide text-white shadow-md">
+                        New
                     </div>
-                </>
-            )}
+
+                    <div className="pt-3 sm:pt-0">
+                        <h2 className="font-serif text-[19px] font-bold leading-[1.08] text-[#171717]">
+                            Sunday Message: The
+                            <span className="block">Power of Faith</span>
+                        </h2>
+                        <p className="mt-1.5 line-clamp-2 max-w-[260px] text-[12px] leading-[1.35] text-[#333]">
+                            Join us for worship, prayer, and the teaching of God’s Word as we build...
+                        </p>
+                    </div>
+
+                    <div className="flex items-start gap-2.5 text-[12px] leading-[1.35] text-[#242424]">
+                        <i className="far fa-calendar mt-0.5 text-[17px] text-[#82785f]" aria-hidden="true" />
+                        <span>
+                            Dec 06, 2026 |
+                            <span className="block">8:00 AM &amp; 10:00 AM</span>
+                        </span>
+                    </div>
+
+                    <div className="flex items-start gap-2.5 text-[12px] leading-[1.35] text-[#242424]">
+                        <i className="fas fa-map-marker-alt mt-0.5 text-[17px] text-[#82785f]" aria-hidden="true" />
+                        <span>
+                            Living Faith Church,
+                            <span className="block">Iguosa</span>
+                        </span>
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={handleWatchMessage}
+                        className="inline-flex w-fit items-center justify-center gap-2 rounded-full border border-[#b9b09e] px-4 py-2 text-[10px] font-bold uppercase tracking-wide text-[#6e624d] transition-colors hover:border-[#D91620] hover:bg-[#D91620] hover:text-white"
+                    >
+                        Watch Message
+                        <i className="fas fa-arrow-right text-[10px]" aria-hidden="true" />
+                    </button>
+                </motion.div>
+            </div>
 
             {/* Plan Your Visit Modal */}
             <AnimatePresence>
