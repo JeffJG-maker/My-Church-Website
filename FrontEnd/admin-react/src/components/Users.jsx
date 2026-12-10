@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
@@ -66,7 +66,9 @@ const fadeUp = {
 
 
 
-export default function Users() {
+const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000").replace(/\/+$/, "");
+
+export default function Users({ token }) {
 
     const shouldReduceMotion = useReducedMotion();
 
@@ -103,6 +105,46 @@ export default function Users() {
     const [form, setForm] = useState(emptyForm);
 
     const [formError, setFormError] = useState("");
+    const [pageError, setPageError] = useState("");
+    const [isLoading, setIsLoading] = useState(true);
+    const [isSaving, setIsSaving] = useState(false);
+
+    const requestUsers = async () => {
+        if (!token) {
+            setPageError("Your admin session is missing. Please sign in again.");
+            setIsLoading(false);
+            return;
+        }
+
+        try {
+            setPageError("");
+            const response = await fetch(`${API_URL}/api/admin-users`, {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Unable to load dashboard users.");
+            }
+
+            setUsers((data.users || []).map((user) => ({
+                id: user.id,
+                name: user.name || "",
+                email: user.email || "",
+                role: String(user.role || "viewer").toLowerCase().replace(/^\\w/, (letter) => letter.toUpperCase()),
+                status: user.isActive ? "Active" : "Inactive",
+                joined: user.createdAt ? new Date(user.createdAt).toLocaleDateString() : "—",
+            })));
+        } catch (error) {
+            setPageError(error.message || "Unable to load users. Please try again.");
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        requestUsers();
+    }, [token]);
 
 
 
@@ -198,119 +240,102 @@ export default function Users() {
 
 
 
-    const handleSubmit = (event) => {
-
+    const handleSubmit = async (event) => {
         event.preventDefault();
-
-
+        setFormError("");
 
         const name = form.name.trim();
-
         const email = form.email.trim().toLowerCase();
-
-
+        const password = form.password;
 
         if (!name || !email) {
-
             setFormError("Please complete the name and email fields.");
-
             return;
-
         }
 
-
-
-        const emailExists = users.some(
-
-            (user) =>
-
-                user.email.toLowerCase() === email && user.id !== editingId
-
-        );
-
-
-
-        if (emailExists) {
-
-            setFormError("A user with this email address already exists.");
-
+        if (editingId === null && password.length < 8) {
+            setFormError("The initial password must contain at least 8 characters.");
             return;
-
         }
 
+        if (password && password.length < 8) {
+            setFormError("A password must contain at least 8 characters.");
+            return;
+        }
 
+        const payload = {
+            name,
+            email,
+            role: form.role.toLowerCase(),
+            isActive: form.status === "Active",
+        };
 
-        if (editingId !== null) {
+        if (password) payload.password = password;
 
-            setUsers((currentUsers) =>
+        try {
+            setIsSaving(true);
 
-                currentUsers.map((user) =>
-
-                    user.id === editingId ? { ...user, ...form, name, email } : user
-
-                )
-
+            const response = await fetch(
+                editingId !== null
+                    ? `${API_URL}/api/admin-users/${editingId}`
+                    : `${API_URL}/api/admin-users`,
+                {
+                    method: editingId !== null ? "PUT" : "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify(payload),
+                }
             );
 
-        } else {
+            const data = await response.json().catch(() => ({}));
 
-            setUsers((currentUsers) => [
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Unable to save this user.");
+            }
 
-                ...currentUsers,
-
-                {
-
-                    ...form,
-
-                    name,
-
-                    email,
-
-                    id: Date.now(),
-
-                    joined: new Date().toLocaleDateString(),
-
-                },
-
-            ]);
-
+            await requestUsers();
+            closeForm();
+        } catch (error) {
+            setFormError(error.message || "Unable to save this user. Please try again.");
+        } finally {
+            setIsSaving(false);
         }
-
-
-
-        closeForm();
-
     };
 
-
-
-    const handleDelete = (user) => {
-
+    const handleDelete = async (user) => {
         const confirmed = window.confirm(
-
-            `Are you sure you want to remove ${user.name}?`
-
+            `Are you sure you want to remove ${user.name}? This action cannot be undone.`
         );
 
-
-
-        if (confirmed) {
-
-            setUsers((currentUsers) =>
-
-                currentUsers.filter((item) => item.id !== user.id)
-
-            );
-
+        if (!confirmed) {
+            setMenuId(null);
+            return;
         }
 
+        try {
+            const response = await fetch(`${API_URL}/api/admin-users/${user.id}`, {
+                method: "DELETE",
+                headers: { Authorization: `Bearer ${token}` },
+            });
 
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Unable to delete this user.");
+            }
+
+            setUsers((currentUsers) =>
+                currentUsers.filter((item) => item.id !== user.id)
+            );
+            setPageError("");
+        } catch (error) {
+            setPageError(error.message || "Unable to delete this user.");
+        }
 
         setMenuId(null);
-
     };
-
-
 
     const getInitials = (name) =>
 
@@ -1002,7 +1027,7 @@ export default function Users() {
 
                 {/* Empty state */}
 
-                {filteredUsers.length === 0 && (
+                {!isLoading && filteredUsers.length === 0 && (
 
                     <motion.div
 
@@ -1076,7 +1101,7 @@ export default function Users() {
 
                         <FontAwesomeIcon icon={faShieldHalved} />
 
-                        Role changes are currently local to this interface
+                        Changes are saved to the admin database
 
                     </span>
 
@@ -1258,6 +1283,25 @@ export default function Users() {
 
 
 
+                                <label className="block">
+                                    <span className={labelClass}>
+                                        {editingId !== null ? "New password (optional)" : "Initial password"}
+                                    </span>
+                                    <input
+                                        type="password"
+                                        required={editingId === null}
+                                        minLength={8}
+                                        autoComplete="new-password"
+                                        value={form.password}
+                                        onChange={(event) => {
+                                            setForm({ ...form, password: event.target.value });
+                                            setFormError("");
+                                        }}
+                                        placeholder={editingId !== null ? "Leave blank to keep current password" : "At least 8 characters"}
+                                        className={inputClass}
+                                    />
+                                </label>
+
                                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
                                     <label className="block">
@@ -1394,7 +1438,7 @@ export default function Users() {
 
                                     <FontAwesomeIcon icon={editingId !== null ? faPen : faPlus} />
 
-                                    {editingId !== null ? "Save changes" : "Add user"}
+                                    {isSaving ? "Saving..." : editingId !== null ? "Save changes" : "Create account"}
 
                                 </button>
 

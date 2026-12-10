@@ -5,6 +5,7 @@ import { useTheme } from "../../context/ThemeContext";
 function Header() {
     const [menuOpen, setMenuOpen] = useState(false);
     const [themeOpen, setThemeOpen] = useState(false);
+    const [isScrolled, setIsScrolled] = useState(false);
 
     const { theme, setTheme } = useTheme();
 
@@ -26,6 +27,18 @@ function Header() {
         closeMenu();
     }, [location.pathname]);
 
+    // Apply the glass header only after the page moves down from the top
+    useEffect(() => {
+        const handleScroll = () => {
+            setIsScrolled(window.scrollY > 30);
+        };
+
+        handleScroll();
+        window.addEventListener("scroll", handleScroll, { passive: true });
+
+        return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
+
     // Navigation links
     const navItems = [
         { to: "/", label: "Home", end: true },
@@ -37,7 +50,7 @@ function Header() {
 
     // Desktop navigation styling
     const navLinkClass = ({ isActive }) => `
-        relative whitespace-nowrap py-2 text-sm
+        relative whitespace-nowrap py-2 text-xs
         transition-colors duration-200
         ${isActive
             ? "font-semibold text-white"
@@ -166,22 +179,23 @@ function Header() {
 
     return (
         <header
-            className="
-                fixed inset-x-0 top-0 z-50 w-full
-                border-b border-white/[0.06]
-                bg-[#101014]/30 text-white
-                backdrop-blur-md
-                transition-colors duration-300
-            "
+            className={`
+                fixed inset-x-0 top-0 z-50 w-full text-white
+                transition-[background-color,backdrop-filter,border-color,box-shadow] duration-300 ease-out
+                ${isScrolled
+                    ? "border-b border-white/[0.08] bg-[#171411]/75 shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-xl"
+                    : "border-b border-transparent bg-transparent shadow-none backdrop-blur-0"
+                }
+            `}
         >
             {/* Main Header */}
             <div
                 className="
                     mx-auto flex min-h-[76px]
                     max-w-[1440px] items-center
-                    justify-between gap-4
-                    px-4 py-3
-                    sm:px-6 md:gap-6 md:px-8
+                    justify-between gap-6
+                    px-5 py-3
+                    sm:px-7 md:gap-8 md:px-10
                     lg:px-12
                 "
             >
@@ -245,8 +259,8 @@ function Header() {
 
                 <nav
                     className="
-                        hidden items-center gap-6
-                        md:flex lg:gap-8
+                        hidden items-center justify-end gap-8
+                        md:flex lg:gap-9 xl:gap-10
                     "
                     aria-label="Main navigation"
                 >
